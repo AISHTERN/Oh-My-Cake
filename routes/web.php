@@ -40,24 +40,21 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [OrderController::class, 'index'])->name('dashboard');
 
     // --- FITUR PEMESANAN (Custom Cake) ---
+    // Form Halaman Custom
     Route::get('/order/custom', [OrderController::class, 'customForm'])->name('order.custom');
-    Route::post('/order/custom', [OrderController::class, 'storeCustom'])->name('order.storeCustom');
+
+    // [PERBAIKAN DISINI]
+    // Saya ubah name-nya jadi 'orders.storeCustom' (pakai 's') biar cocok sama Form
+    Route::post('/order/custom', [OrderController::class, 'storeCustom'])->name('orders.storeCustom');
 
     // Route Proses Pesan Kue Biasa
     Route::post('/order/regular', [OrderController::class, 'storeRegular'])->name('order.storeRegular');
 
     // --- DETAIL & PEMBAYARAN ---
     Route::get('/orders/{id}', [OrderController::class, 'show'])->name('orders.show');
-    Route::post('/orders/{id}/pay', [OrderController::class, 'uploadPayment'])->name('orders.upload');
-    Route::middleware(['auth'])->group(function () {
-    // ... route dashboard dll ...
 
-    // TAMBAHKAN INI:
+    // Upload Bukti Bayar (Saya rapikan jadi satu saja biar tidak bingung)
     Route::post('/orders/{id}/payment', [OrderController::class, 'uploadPaymentProof'])->name('payment.upload');
-});
-
-
-
 });
 
 
@@ -71,15 +68,18 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
     // --- MANAJEMEN PESANAN (Orders) ---
     Route::get('/admin/orders', [AdminOrderController::class, 'index'])->name('admin.orders.index');
-    // Route Export CSV (Taruh DI ATAS route admin.orders.show)
+
+    // Route Export (PDF/CSV)
     Route::get('/admin/orders/export', [AdminOrderController::class, 'exportCsv'])->name('admin.orders.export');
     Route::get('/admin/orders/export/csv', [AdminOrderController::class, 'exportCsv'])->name('admin.orders.export.csv');
     Route::get('/admin/orders/export/pdf', [AdminOrderController::class, 'exportPdf'])->name('admin.orders.export.pdf');
+
+    // Detail & Update Status
     Route::get('/admin/orders/{id}', [AdminOrderController::class, 'show'])->name('admin.orders.show');
     Route::patch('/admin/orders/{id}', [AdminOrderController::class, 'updateStatus'])->name('admin.orders.update');
-    // Route Hapus Pesanan
     Route::delete('/admin/orders/{id}', [AdminOrderController::class, 'destroy'])->name('admin.orders.destroy');
-    // Route Khusus Cetak Invoice
+
+    // Cetak Invoice
     Route::get('/admin/orders/{id}/invoice', [AdminOrderController::class, 'generateInvoice'])->name('admin.orders.invoice');
 
     // --- MANAJEMEN PRODUK (Products) ---
@@ -97,5 +97,4 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
 });
 
-// Memuat route otentikasi bawaan Laravel (Login, Register, Logout)
 require __DIR__.'/auth.php';

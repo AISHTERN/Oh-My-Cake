@@ -67,7 +67,7 @@
         <div class="header">
             <div class="header-left">
                 <h1>Oh My Cake</h1>
-                <p>Jl. Tebet Raya No. 123<br>Jakarta Selatan, 12820<br>0812-3456-7890</p>
+                <p>Jl. Peta Selatan Gg. Assalam No.29, RT.10/RW.1, Kalideres, Kec. Kalideres<br>Jakarta Barat, 11840<br>0812-3456-7890</p>
             </div>
             <div class="header-right">
                 <h2 style="margin:0; color:#888;">INVOICE</h2>

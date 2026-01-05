@@ -7,17 +7,19 @@ use Illuminate\Support\Facades\DB;
 
 class ProductSeeder extends Seeder
 {
-    public function run():void
+    public function run(): void
     {
+        // Kosongkan tabel dulu agar tidak duplikat
         DB::table('products')->truncate();
-        // Data sesuai screenshot Katalog Produk
+
         $products = [
             [
                 'name' => 'Strawberry Cream Cake',
-                'description' => 'Cake nikmat perpaduan rasa stroberi yang seger buat mood harimu makin seger.',
+                'description' => 'Cake nikmat perpaduan rasa stroberi yang segar buat mood harimu makin segar.',
                 'price' => 195000,
                 'category' => 'regular',
-                'image' => 'products/strawberry-cake.jpg', // Nanti kita siapkan gambarnya
+                // Pastikan file ini ada di: public/products/strawberry-cake.jpg
+                'image' => 'products/strawberry-cake.jpg',
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -26,6 +28,7 @@ class ProductSeeder extends Seeder
                 'description' => 'Kue ulang tahun cocok untuk merayakan momen spesialmu dengan keluarga.',
                 'price' => 235000,
                 'category' => 'regular',
+                // Pastikan file ini ada di: public/products/birthday-cake.jpg
                 'image' => 'products/birthday-cake.jpg',
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -35,20 +38,18 @@ class ProductSeeder extends Seeder
                 'description' => 'Cream cake lumer yang melimpah dengan bolu yang lembut dan lezat.',
                 'price' => 250000,
                 'category' => 'regular',
+                // Pastikan file ini ada di: public/products/cream-cake.jpg
                 'image' => 'products/cream-cake.jpg',
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
             [
-                'name' => 'Custom Cake Basic', // Nama Produk
+                'name' => 'Custom Cake Basic',
                 'description' => 'Base cake untuk pesanan custom.',
                 'price' => 150000,
-
-                // Pastikan Anda punya file 'custom-sample.jpg' di folder:
-                // storage/app/public/products/
-                'image' => 'products/custom-sample.jpg',
-
                 'category' => 'Custom',
+                // Pastikan file ini ada di: public/products/custom-sample.jpg
+                'image' => 'products/custom-sample.jpg',
                 'created_at' => now(),
                 'updated_at' => now(),
             ],

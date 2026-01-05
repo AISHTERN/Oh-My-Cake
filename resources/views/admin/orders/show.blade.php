@@ -22,14 +22,19 @@
 
                 @foreach($order->items as $item)
                 <div class="flex gap-4 mb-6">
-                    <div class="flex-shrink-0 w-24 h-24">
+                    <div class="relative flex-shrink-0 w-20 h-20 overflow-hidden bg-gray-100 border border-gray-200 rounded-lg">
                         @if($item->reference_image)
-                            <img src="{{ asset('storage/'.$item->reference_image) }}" class="object-cover w-full h-full border rounded-lg cursor-pointer" onclick="window.open(this.src)">
-                            <p class="text-[10px] text-center text-gray-500 mt-1">Klik zoom</p>
-                        @elseif($item->product && $item->product->image)
-                            <img src="{{ asset('storage/'.$item->product->image) }}" class="object-cover w-full h-full border rounded-lg">
+                            {{-- Jika ini Custom Cake (Upload User) --}}
+                            <img src="{{ asset('storage/' . $item->reference_image) }}" class="object-cover w-full h-full" alt="Custom">
+                            <div class="absolute bottom-0 left-0 right-0 bg-pink-500 text-[10px] text-white text-center font-bold px-1">Custom</div>
+                        @elseif($item->product)
+                            {{-- Jika Produk Biasa --}}
+                            <img src="{{ asset($item->product->image) }}"
+                                onerror="this.onerror=null; this.src='{{ asset('storage/' . $item->product->image) }}';"
+                                class="object-cover w-full h-full" alt="{{ $item->product_name }}">
                         @else
-                            <div class="flex items-center justify-center w-full h-full text-xs text-gray-400 bg-gray-100 rounded-lg">No Pic</div>
+                            {{-- Fallback --}}
+                            <div class="flex items-center justify-center w-full h-full text-xs text-gray-500 bg-gray-200">Deleted</div>
                         @endif
                     </div>
 
@@ -60,29 +65,40 @@
                 </div>
             </div>
 
-            <div class="p-6 bg-white border border-gray-100 shadow-sm rounded-xl">
-                <h3 class="pb-2 mb-4 text-lg font-bold border-b text-primary">Informasi Pengiriman</h3>
-                <div class="grid grid-cols-2 gap-6">
-                    <div>
-                        <p class="text-xs font-bold text-gray-500 uppercase">Pemesan</p>
-                        <p class="font-bold">{{ $order->user->name }}</p>
-                        <p class="text-sm">{{ $order->contact_phone ?? $order->user->phone }}</p>
-                    </div>
-                    <div>
-                        <p class="text-xs font-bold text-gray-500 uppercase">Metode</p>
-                        @if($order->delivery_method == 'ojek')
-                            <span class="px-2 py-1 text-xs font-bold text-blue-800 bg-blue-100 rounded">🛵 Kirim Ojek Online</span>
-                            <p class="mt-1 text-sm text-gray-600">{{ $order->delivery_address }}</p>
-                        @else
-                            <span class="px-2 py-1 text-xs font-bold text-green-800 bg-green-100 rounded">🏪 Pickup di Toko</span>
-                        @endif
-                    </div>
-                    <div>
-                        <p class="text-xs font-bold text-gray-500 uppercase">Tanggal Ambil/Kirim</p>
-                        <p class="font-bold text-red-600">{{ \Carbon\Carbon::parse($order->pickup_date)->format('d F Y') }}</p>
-                    </div>
-                </div>
-            </div>
+ <div class="p-6 bg-white border border-gray-100 shadow-sm rounded-xl">
+    <h3 class="mb-4 text-lg font-bold text-gray-800">Informasi Pengiriman</h3>
+    <div class="grid gap-6 md:grid-cols-2">
+        <div>
+            <p class="text-xs font-bold tracking-wider text-gray-400 uppercase">Pemesan</p>
+            <p class="text-lg font-bold text-gray-800">{{ $order->user->name }}</p>
+            <p class="text-gray-500">{{ $order->user->phone ?? '-' }}</p>
+        </div>
+
+        <div>
+            <p class="text-xs font-bold tracking-wider text-gray-400 uppercase">Metode</p>
+            @if($order->delivery_method == 'ojek')
+                <span class="inline-flex items-center px-3 py-1 text-xs font-bold text-blue-800 bg-blue-100 rounded-full">
+                    🚚 Diantar Ojek Online
+                </span>
+                <p class="mt-2 text-sm text-gray-600">
+                    <strong>Alamat:</strong><br>
+                    {{ $order->delivery_address }}
+                </p>
+            @else
+                <span class="inline-flex items-center px-3 py-1 text-xs font-bold text-green-800 bg-green-100 rounded-full">
+                    🏪 Pickup di Toko
+                </span>
+            @endif
+        </div>
+
+        <div>
+            <p class="text-xs font-bold tracking-wider text-gray-400 uppercase">Tanggal Ambil/Kirim</p>
+            <p class="text-lg font-bold text-red-500">
+                {{ \Carbon\Carbon::parse($order->pickup_date)->format('d F Y') }}
+            </p>
+        </div>
+    </div>
+</div>
         </div>
 
         <div class="space-y-6">

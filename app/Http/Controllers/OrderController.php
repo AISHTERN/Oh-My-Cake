@@ -20,57 +20,53 @@ class OrderController extends Controller
     // 2. Simpan Pesanan Custom
     public function storeCustom(Request $request)
     {
-        // 1. Validasi Semua Data (Termasuk Step 2 & 3)
+        // 1. Validasi
         $request->validate([
-            // Step 1
-            'quantity' => 'required|integer|min:1',
-            'flavor' => 'required|string',
-            'shape' => 'required|string',
-            'size' => 'required|string',
-            'cake_text' => 'nullable|string|max:50',
-            'reference_image' => 'nullable|image|max:2048',
-
-            // Step 2 (Baru)
-            'pickup_date' => 'required|date|after:today',
-            'delivery_method' => 'required|in:pickup,ojek',
-            'delivery_address' => 'nullable|required_if:delivery_method,ojek|string',
-
-            // Step 3 (Baru)
-            'contact_name' => 'required|string',
-            'contact_phone' => 'required|string',
+            'quantity' => 'required|numeric|min:1',
+            'shape' => 'required',
+            'size' => 'required',
+            'flavor' => 'required',
+            'price' => 'required|numeric',
+            'pickup_date' => 'required|date',
+            'message' => 'nullable|string',
+            'image' => 'nullable|image|max:2048', // Validasi Gambar
         ]);
 
-        // Upload Gambar
+        // 2. Upload Gambar Dulu (Jika Ada)
         $imagePath = null;
-        if ($request->hasFile('reference_image')) {
-            $imagePath = $request->file('reference_image')->store('custom_orders', 'public');
+        if ($request->hasFile('image')) {
+            // Simpan ke folder: storage/app/public/custom-images
+            $imagePath = $request->file('image')->store('custom-images', 'public');
         }
 
-        // 2. Simpan Order dengan Data Baru
+        // 3. Buat Nota Pesanan (Order)
         $order = Order::create([
-            'user_id' => Auth::id(),
-            'pickup_date' => $request->pickup_date,
-            'total_price' => 150000 * $request->quantity, // Harga Estimasi
+            'user_id' => auth()->id(),
+            'total_price' => $request->price * $request->quantity,
             'status' => 'pending',
-            'payment_status' => 'waiting',
-            'delivery_method' => $request->delivery_method,  // Simpan Metode
-            'delivery_address' => $request->delivery_address, // Simpan Alamat
-            'contact_phone' => $request->contact_phone,       // Simpan No HP
+            'payment_status' => 'unpaid',
+            'pickup_date' => $request->pickup_date,
+            // Data detail custom kita simpan di note juga sebagai cadangan
+            'note' => "Custom Cake: {$request->shape}, {$request->size}, {$request->flavor}. Ucapan: {$request->message}",
+            'delivery_method' => $request->delivery_method,
+            'delivery_address' => $request->delivery_address,
         ]);
 
-        // 3. Simpan Item
+        // 4. Cari Produk "Custom Cake" (Untuk syarat database)
+        // Kita cari produk yang namanya mengandung "Custom" atau ambil ID 1 sebagai fallback
+        $product = Product::where('name', 'like', '%Custom%')->first();
+        $productId = $product ? $product->id : 1;
+
+        // 5. Buat Item Pesanan (OrderItem) -> DISINI GAMBAR DISIMPAN
         OrderItem::create([
             'order_id' => $order->id,
-            'custom_flavor' => $request->flavor,
-            'custom_shape' => $request->shape,
-            'custom_size' => $request->size,
-            'custom_text' => $request->cake_text,
-            'reference_image' => $imagePath,
+            'product_id' => $productId,
             'quantity' => $request->quantity,
-            'price' => 150000,
+            'price' => $request->price, // Harga satuan
+            'reference_image' => $imagePath, // <--- GAMBAR MASUK SINI
         ]);
 
-        return redirect()->route('orders.show', $order->id)->with('success', 'Pesanan berhasil dibuat! Silakan lakukan pembayaran.');
+        return redirect()->route('orders.show', $order->id)->with('success', 'Pesanan berhasil dibuat!');
     }
 
     // 3. Menampilkan Riwayat Pesanan
@@ -180,4 +176,5 @@ class OrderController extends Controller
 
         return back()->with('success', 'Bukti pembayaran berhasil dikirim! Menunggu verifikasi admin.');
     }
+
 }

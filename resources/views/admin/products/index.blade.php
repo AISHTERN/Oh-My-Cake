@@ -26,13 +26,21 @@
             <tbody class="bg-white divide-y divide-gray-200">
                 @foreach($products as $product)
                 <tr class="transition hover:bg-gray-50">
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        @if($product->image)
-                            <img src="{{ asset('storage/'.$product->image) }}" class="object-cover w-12 h-12 border border-gray-200 rounded-lg">
-                        @else
-                            <div class="flex items-center justify-center w-12 h-12 text-xs text-gray-400 bg-gray-100 rounded-lg">No Pic</div>
-                        @endif
-                    </td>
+ <td class="px-6 py-4 whitespace-nowrap">
+    <div class="flex items-center">
+        <div class="flex-shrink-0 w-16 h-16">
+            <img class="object-cover w-16 h-16 border border-gray-200 rounded-lg"
+
+                 {{-- 1. Coba ambil dari Public biasa (untuk gambar default) --}}
+                 src="{{ asset($product->image) }}"
+
+                 {{-- 2. Jika gagal/error, coba ambil dari Storage (untuk gambar upload baru) --}}
+                 onerror="this.onerror=null; this.src='{{ asset('storage/' . $product->image) }}';"
+
+                 alt="{{ $product->name }}">
+        </div>
+    </div>
+</td>
                     <td class="px-6 py-4">
                         <div class="text-sm font-bold text-gray-900">{{ $product->name }}</div>
                     </td>

@@ -84,16 +84,16 @@
                 </div>
             </div>
 
-            <form action="{{ route('order.storeCustom') }}" method="POST" enctype="multipart/form-data"
+            <form action="{{ route('orders.storeCustom') }}" method="POST" enctype="multipart/form-data"
                   class="bg-white rounded-[2rem] shadow-sm border border-pink-50 overflow-hidden flex flex-col md:flex-row min-h-[550px]">
                 @csrf
 
                 <div class="flex-col hidden p-8 border-r md:flex md:w-1/3 bg-cream border-pink-50">
-                    <div class="p-3 mb-6 bg-white shadow-sm rounded-2xl">
-                        <img src="{{ asset('img/banner.jpg') }}"
-                     onerror="this.src='https://images.unsplash.com/photo-1626803775151-61d756612fcd?q=80&w=2070&auto=format&fit=crop'"
-                     alt="Custom Cake Banner"
-                     class="object-cover w-full h-full">
+                    <div class="h-64 p-3 mb-6 overflow-hidden bg-white shadow-sm rounded-2xl">
+                        <img src="{{ asset('products/custom-sample.jpg') }}"
+                             onerror="this.src='https://images.unsplash.com/photo-1626803775151-61d756612fcd?q=80&w=2070&auto=format&fit=crop'"
+                             alt="Custom Cake Banner"
+                             class="object-cover w-full h-full transition duration-700 rounded-xl hover:scale-110">
                     </div>
                     <h3 class="mb-1 font-serif text-2xl font-bold text-primary">Custom Cake</h3>
                     <p class="mb-6 text-sm text-gray-400">Wujudkan kue impianmu ✨</p>
@@ -101,7 +101,11 @@
                     @if ($errors->any())
                         <div class="p-4 mb-4 border border-red-100 bg-red-50 rounded-xl">
                             <p class="mb-1 text-xs font-bold text-red-600">⚠️ Ada kesalahan data</p>
-                            <p class="text-xs text-red-500">Mohon periksa kembali inputan yang berwarna merah.</p>
+                            <ul class="text-xs text-red-500 list-disc list-inside">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
                         </div>
                     @endif
 
@@ -109,63 +113,81 @@
                         <div class="absolute top-0 left-0 w-1 h-full bg-secondary"></div>
                         <p class="mb-2 text-xs font-bold tracking-widest uppercase text-secondary">💡 Info Penting</p>
                         <p class="text-xs leading-relaxed text-gray-500">
-                            Minimal pemesanan H+2. Harga final dikonfirmasi via WhatsApp.
+                            Estimasi Harga: <span id="priceLabel" class="font-bold text-primary">Rp 65.000</span>.<br>
+                            Harga final dikonfirmasi via WhatsApp.
                         </p>
                     </div>
                 </div>
 
                 <div class="relative p-8 bg-white md:p-12 md:w-2/3">
 
-                    <div x-show="step === 1" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 transform translate-x-4" x-transition:enter-end="opacity-100 transform translate-x-0">
+                    <div x-show="step === 1" x-transition:enter="transition ease-out duration-300">
                         <h2 class="mb-8 font-serif text-3xl font-bold text-primary">Detail Kue</h2>
+
+                        <input type="hidden" name="price" id="priceInput" value="65000">
 
                         <div class="grid grid-cols-1 gap-5 mb-5 md:grid-cols-2">
                             <div>
                                 <label class="block mb-2 text-sm font-bold text-primary">Jumlah</label>
                                 <input type="number" name="quantity" value="{{ old('quantity', 1) }}" min="1"
                                        class="w-full px-5 py-3 font-bold border border-pink-100 outline-none rounded-xl bg-cream focus:border-secondary text-primary">
-                                @error('quantity') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
                             </div>
+
                             <div>
                                 <label class="block mb-2 text-sm font-bold text-primary">Bentuk Cake</label>
-                                <input type="text" name="shape" value="{{ old('shape') }}" placeholder="Cth: Bulat, Love..."
-                                       class="w-full px-5 py-3 bg-white border border-gray-200 outline-none rounded-xl focus:border-secondary">
-                                @error('shape') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
+                                <div class="relative">
+                                    <select name="shape" required class="w-full px-5 py-3 bg-white border border-gray-200 outline-none appearance-none cursor-pointer rounded-xl focus:border-secondary">
+                                        <option value="" disabled selected>Pilih Bentuk...</option>
+                                        <option value="Bulat (Round)">Bulat (Round)</option>
+                                        <option value="Kotak (Square)">Kotak (Square)</option>
+                                        <option value="Hati (Heart)">Hati (Heart)</option>
+                                        <option value="Persegi Panjang">Persegi Panjang</option>
+                                    </select>
+                                    <div class="absolute inset-y-0 right-0 flex items-center px-4 text-gray-400 pointer-events-none">▼</div>
+                                </div>
                             </div>
                         </div>
 
                         <div class="mb-5">
                             <label class="block mb-2 text-sm font-bold text-primary">Varian Rasa</label>
-                            <input type="text" name="flavor" value="{{ old('flavor') }}" placeholder="Cth: Cokelat, Red Velvet..."
-                                   class="w-full px-5 py-3 bg-white border border-gray-200 outline-none rounded-xl focus:border-secondary">
-                            @error('flavor') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
+                            <div class="relative">
+                                <select name="flavor" required class="w-full px-5 py-3 bg-white border border-gray-200 outline-none appearance-none cursor-pointer rounded-xl focus:border-secondary">
+                                    <option value="" disabled selected>Pilih Rasa Base Cake...</option>
+                                    <option value="Cokelat Fudge">Cokelat Fudge (Best Seller)</option>
+                                    <option value="Vanilla Cheese">Vanilla Cheese</option>
+                                    <option value="Red Velvet">Red Velvet</option>
+                                    <option value="Matcha Greentea">Matcha Greentea</option>
+                                    <option value="Blackforest">Blackforest</option>
+                                    <option value="Mocca">Mocca</option>
+                                    <option value="Strawberry Shortcake">Strawberry Shortcake</option>
+                                </select>
+                                <div class="absolute inset-y-0 right-0 flex items-center px-4 text-gray-400 pointer-events-none">▼</div>
+                            </div>
                         </div>
 
                         <div class="mb-5">
                             <label class="block mb-2 text-sm font-bold text-primary">Ukuran Cake</label>
                             <div class="relative">
-                                <select name="size" class="w-full px-5 py-3 bg-white border border-gray-200 outline-none appearance-none rounded-xl focus:border-secondary">
-                                    <option value="16cm" {{ old('size') == '16cm' ? 'selected' : '' }}>Diameter 16 cm (Bento)</option>
-                                    <option value="20cm" {{ old('size') == '20cm' ? 'selected' : '' }}>Diameter 20 cm (Medium)</option>
-                                    <option value="24cm" {{ old('size') == '24cm' ? 'selected' : '' }}>Diameter 24 cm (Large)</option>
+                                <select name="size" id="sizeSelector" class="w-full px-5 py-3 bg-white border border-gray-200 outline-none appearance-none cursor-pointer rounded-xl focus:border-secondary">
+                                    <option value="Diameter 16 cm (Bento)" data-price="65000">Diameter 16 cm (Bento) - Rp 65rb</option>
+                                    <option value="Diameter 20 cm (Medium)" data-price="150000">Diameter 20 cm (Medium) - Rp 150rb</option>
+                                    <option value="Diameter 24 cm (Large)" data-price="250000">Diameter 24 cm (Large) - Rp 250rb</option>
+                                    <option value="2 Tingkat (Tier)" data-price="500000">2 Tingkat (Tier) - Rp 500rb</option>
                                 </select>
                                 <div class="absolute inset-y-0 right-0 flex items-center px-4 text-gray-400 pointer-events-none">▼</div>
                             </div>
-                            @error('size') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
                         </div>
 
                         <div class="mb-5">
                             <label class="block mb-2 text-sm font-bold text-primary">Ucapan di Kue</label>
-                            <input type="text" name="cake_text" value="{{ old('cake_text') }}" placeholder="HBD Sayang..."
+                            <input type="text" name="message" value="{{ old('message') }}" placeholder="Contoh: HBD Sayang..."
                                    class="w-full px-5 py-3 bg-white border border-gray-200 outline-none rounded-xl focus:border-secondary">
-                             @error('cake_text') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
                         </div>
 
                         <div class="mb-8">
                             <label class="block mb-2 text-sm font-bold text-primary">Contoh Gambar (Opsional)</label>
-                            <input type="file" name="reference_image"
+                            <input type="file" name="image"
                                    class="w-full text-sm text-gray-500 border border-gray-200 cursor-pointer file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-bold file:bg-pink-50 file:text-secondary hover:file:bg-pink-100 rounded-xl">
-                            @error('reference_image') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
                         </div>
 
                         <div class="flex justify-end pt-4 border-t border-gray-100">
@@ -175,23 +197,22 @@
                         </div>
                     </div>
 
-                    <div x-show="step === 2" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 transform translate-x-4" x-transition:enter-end="opacity-100 transform translate-x-0" style="display: none;">
+                    <div x-show="step === 2" x-transition:enter="transition ease-out duration-300" style="display: none;">
                         <h2 class="mb-8 font-serif text-3xl font-bold text-primary">Waktu & Pengiriman</h2>
 
                         <div class="mb-6">
-                            <label class="block mb-2 text-sm font-bold text-primary">Tanggal Ambil/Kirim</label>
-                            <input type="date" name="pickup_date" value="{{ old('pickup_date') }}"
+                            <label class="block mb-2 text-sm font-bold text-primary">Tanggal Ambil/Kirim <span class="text-red-500">*</span></label>
+                            <input type="date" name="pickup_date" value="{{ old('pickup_date') }}" required
                                    class="w-full px-5 py-3 text-gray-600 bg-white border border-gray-200 outline-none rounded-xl focus:border-secondary">
                             <p class="mt-2 text-xs font-medium text-orange-400">*Minimal H+2 dari hari ini.</p>
-                            @error('pickup_date') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
                         </div>
 
                         <div class="mb-6">
                             <label class="block mb-2 text-sm font-bold text-primary">Metode Pengambilan</label>
                             <div class="relative">
                                 <select x-model="method" name="delivery_method" class="w-full px-5 py-3 bg-white border border-gray-200 outline-none appearance-none rounded-xl focus:border-secondary">
-                                    <option value="pickup" {{ old('delivery_method') == 'pickup' ? 'selected' : '' }}>Pickup Sendiri (Ambil di Toko)</option>
-                                    <option value="ojek" {{ old('delivery_method') == 'ojek' ? 'selected' : '' }}>Kirim via Ojek Online</option>
+                                    <option value="pickup">Pickup Sendiri (Ambil di Toko)</option>
+                                    <option value="ojek">Kirim via Ojek Online</option>
                                 </select>
                                 <div class="absolute inset-y-0 right-0 flex items-center px-4 text-gray-400 pointer-events-none">▼</div>
                             </div>
@@ -201,7 +222,6 @@
                             <label class="block mb-2 text-sm font-bold text-primary">Alamat Lengkap Pengiriman</label>
                             <textarea name="delivery_address" rows="3" placeholder="Jalan, Nomor Rumah..."
                                       class="w-full px-4 py-3 bg-white border border-gray-200 outline-none resize-none rounded-xl focus:border-secondary">{{ old('delivery_address') }}</textarea>
-                            @error('delivery_address') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
                         </div>
 
                         <div class="flex items-center justify-between pt-8 mt-auto border-t border-gray-100">
@@ -210,7 +230,7 @@
                         </div>
                     </div>
 
-                    <div x-show="step === 3" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 transform translate-x-4" x-transition:enter-end="opacity-100 transform translate-x-0" style="display: none;">
+<div x-show="step === 3" x-transition:enter="transition ease-out duration-300" style="display: none;">
                         <h2 class="mb-2 font-serif text-3xl font-bold text-primary">Konfirmasi Kontak</h2>
                         <p class="mb-8 text-sm text-gray-400">Pastikan data benar agar admin mudah menghubungi.</p>
 
@@ -222,14 +242,13 @@
 
                         <div class="mb-5">
                             <label class="block mb-2 text-sm font-bold text-primary">Nomor WhatsApp</label>
-                            <input type="text" name="contact_phone" value="{{ old('contact_phone', Auth::user()->phone ?? '') }}" placeholder="0812xxxx"
+                            <input type="text" name="contact_phone" value="{{ old('contact_phone', '08123456789') }}" placeholder="0812xxxx"
                                    class="w-full px-5 py-3 font-bold bg-white border border-gray-200 outline-none rounded-xl focus:border-secondary text-primary">
-                            @error('contact_phone') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
                         </div>
 
                         <div class="mb-8">
                             <label class="block mb-2 text-sm font-bold text-primary">Email</label>
-                            <input type="email" value="{{ Auth::user()->email }}"
+                            <input type="email" name="contact_email" value="{{ Auth::user()->email }}"
                                    class="w-full px-5 py-3 text-gray-500 border border-gray-200 rounded-xl bg-gray-50" readonly>
                         </div>
 
@@ -245,6 +264,28 @@
             </form>
         </div>
     </div>
+
+    <script>
+        const sizeSelector = document.getElementById('sizeSelector');
+        const priceInput = document.getElementById('priceInput');
+        const priceLabel = document.getElementById('priceLabel');
+
+        const formatRupiah = (number) => {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+        }
+
+        // Jalankan saat ukuran diganti
+        sizeSelector.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            const newPrice = selectedOption.getAttribute('data-price');
+
+            // Update Hidden Input (untuk database)
+            priceInput.value = newPrice;
+
+            // Update Label Info (di kolom kiri)
+            priceLabel.innerText = formatRupiah(newPrice);
+        });
+    </script>
 
 </body>
 </html>

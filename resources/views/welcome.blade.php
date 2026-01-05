@@ -107,7 +107,7 @@
                     <a href="#katalog" class="px-8 py-4 font-bold text-white transition transform rounded-full shadow-lg bg-secondary hover:bg-pink-400 hover:scale-105 hover:shadow-pink-200">
                         Lihat Menu
                     </a>
-                    <a href="https://wa.me/6281234567890" class="px-8 py-4 font-bold transition bg-white border-2 rounded-full border-secondary text-secondary hover:bg-pink-50">
+                    <a href="{{ route('order.custom') }}" class="px-8 py-3 font-bold transition transform border rounded-full border-primary text-primary hover:bg-primary hover:text-white hover:-translate-y-1">
                         Konsultasi Custom
                     </a>
                 </div>
@@ -123,42 +123,51 @@
 
     <section id="katalog" class="relative py-24 bg-white">
         <div class="absolute top-0 left-0 w-full h-24 bg-gradient-to-b from-cream to-white"></div>
-        <div class="container relative z-10 px-6 mx-auto">
-            <div class="mb-16 text-center">
-                <h2 class="mb-3 font-serif text-4xl font-bold text-primary">Produk Unggulan</h2>
-                <div class="h-1.5 w-24 bg-secondary mx-auto rounded-full"></div>
-                <p class="mt-4 text-lg text-gray-500">Pilih kue terbaik kami yang dibuat dari bahan premium.</p>
+        <div class="py-12 bg-cream">
+        <div class="container px-6 mx-auto">
+            <div class="mb-12 text-center">
+                <h2 class="mb-4 font-serif text-3xl font-bold text-primary">Favorit Pelanggan</h2>
+                <p class="text-gray-500">Pilih kue terbaik kami yang dibuat dari bahan premium.</p>
             </div>
 
             <div class="grid grid-cols-1 gap-8 md:grid-cols-3">
                 @foreach($products as $product)
-                <div class="flex flex-col h-full overflow-hidden transition duration-500 border shadow-sm bg-cream rounded-3xl hover:shadow-2xl group border-pink-50">
-                    <div class="relative overflow-hidden h-72">
-                        <img src="{{ $product->image ? asset('storage/'.$product->image) : 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=500&q=60' }}"
+                <div class="flex flex-col h-full overflow-hidden transition duration-300 bg-white border shadow-sm rounded-xl hover:shadow-lg border-pink-50">
+
+                    <div class="relative h-64 overflow-hidden bg-gray-100 group">
+                        <img src="{{ asset($product->image) }}"
                              alt="{{ $product->name }}"
-                             class="object-cover w-full h-full transition duration-700 group-hover:scale-110">
-                        <div class="absolute top-4 left-4 bg-white/90 backdrop-blur text-primary text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">
-                            Kue Biasa
-                        </div>
+                             class="object-cover w-full h-full transition duration-500 group-hover:scale-110"
+                             onerror="this.src='https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=600&q=80'">
+
+                        <span class="absolute px-3 py-1 text-xs font-bold rounded-full shadow-sm top-4 left-4 bg-white/90 backdrop-blur-sm text-primary">
+                            {{ $product->category == 'regular' ? 'Kue Biasa' : 'Special' }}
+                        </span>
                     </div>
-                    <div class="flex flex-col flex-1 p-8">
-                        <h3 class="mb-2 text-2xl font-bold transition text-primary group-hover:text-secondary">{{ $product->name }}</h3>
-                        <p class="mb-4 font-serif text-3xl font-bold text-secondary">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
+
+                    <div class="flex flex-col flex-1 p-6">
+                        <h3 class="mb-1 text-xl font-bold text-primary">{{ $product->name }}</h3>
+                        <p class="mb-3 text-lg font-bold text-secondary">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
                         <p class="flex-1 mb-6 text-sm leading-relaxed text-gray-500 line-clamp-2">{{ $product->description }}</p>
-                        <a href="{{ route('products.show', $product->id) }}" class="flex items-center justify-center w-full gap-2 py-4 mt-auto font-bold text-white transition shadow-lg bg-primary rounded-xl hover:bg-secondary group-hover:-translate-y-1">
-                            <span>🛒</span> Pesan Sekarang
+
+                        <a href="{{ route('products.show', $product->id) }}" class="flex items-center justify-center w-full gap-2 py-3 mt-auto font-bold text-center text-white transition rounded shadow-sm bg-primary hover:bg-primary/90">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+                            </svg>
+                            Pesan Sekarang
                         </a>
                     </div>
                 </div>
                 @endforeach
             </div>
 
-            <div class="mt-16 text-center">
-                <a href="{{ route('products.index') }}" class="inline-flex items-center gap-2 px-8 py-3 font-bold transition border-2 rounded-full border-primary text-primary hover:bg-primary hover:text-white">
-                    Lihat Semua Katalog <span>→</span>
+            <div class="mt-12 text-center">
+                <a href="{{ route('products.index') }}" class="inline-block px-8 py-3 font-bold transition duration-300 border-2 rounded-full border-primary text-primary hover:bg-primary hover:text-white">
+                    Lihat Semua Menu
                 </a>
             </div>
         </div>
+    </div>
     </section>
 
     <section class="py-24 border-t border-pink-100 bg-cream">

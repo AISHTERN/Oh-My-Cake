@@ -9,26 +9,26 @@ class Order extends Model
 {
     use HasFactory;
 
-    // DAFTAR KOLOM YANG BOLEH DIISI OTOMATIS
+    // INI BAGIAN PENTINGNYA
+    // Kita harus daftarkan 'pickup_date' disini agar boleh diisi
     protected $fillable = [
         'user_id',
-        'pickup_date',
         'total_price',
-        'status',          // pending, processed, completed
-        'payment_status',  // waiting, paid, verified
-        'payment_proof',   // Bukti transfer
-        'delivery_method', // pickup atau ojek
+        'status',
+        'payment_status',
+        'snap_token',
+        'note',
+        'pickup_date', // <--- PASTIIN INI ADA
+        'payment_proof',
+        'delivery_method',  // <--- Tambah ini
         'delivery_address',
-        'contact_phone'
     ];
 
-    // Relasi ke User (Pemesan)
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    // Relasi ke Item Pesanan
     public function items()
     {
         return $this->hasMany(OrderItem::class);
